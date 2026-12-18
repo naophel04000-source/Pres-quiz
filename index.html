@@ -73,16 +73,93 @@
       border-radius: 16px;
       margin-bottom: 16px;
     }
+    #photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #f0e6ff;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #333;
+      margin: 16px 0 8px;
+    }
+
+    .bio {
+      color: #666;
+      line-height: 1.5;
+      margin: 0 0 24px;
+    }
+
+    #commencer {
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, #ff9a9e, #a18cd1);
+      border: none;
+      border-radius: 16px;
+      padding: 14px 32px;
+      cursor: pointer;
+    }
+        .carrousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .carrousel img {
+      flex: 0 0 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 16px;
+      scroll-snap-align: center;
+    }
+
+    .astuce {
+      color: #999;
+      font-size: 14px;
+    }
   </style>
 </head>
 
 <body>
-    <div class="carte">
-     <p id="compteur"></p>
-     <img id="image" src="" alt="">
-     <h1 id="question">Chargement...</h1>
-     <div id="reponse"></div>
+   <div class="carte">
+
+    <!-- ÉCRAN D'ACCUEIL -->
+   <div id="accueil">
+      <img id="photo" src="images/Visage souriant.jpg" alt="Moi">
+      <h1>Salut moi c'est Naophel</h1>
+      <p class="bio">
+        Je me présente : J'ai 22 ans, pas d'argent, j'enchaine mosseba sur mosseba, j'ai la baraka d'un vendeur d'héroine mais je suis fun 😭✌️, tu veux apprendre a me connaitre ?
+      </p> 
+      <button id="commencer" py-click="commencer">C'est parti 🚀</button> 
     </div>
+
+    <!-- ÉCRAN DU QUIZ (caché au début) -->
+    <div id="quiz" style="display: none;">
+      <p id="compteur"></p>
+      <img id="image" src="" alt="">
+      <h2 id="question"></h2>
+      <div id="reponses"></div>
+    </div>
+
+    <!-- PAGE FINALE -->
+    <div id="final" style="display: none;">
+      <h2>Ça pourrait être nous</h2>
+      <div class="carrousel">
+        <img src="images/nous1.jpg" alt="">
+        <img src="images/nous2.jpg" alt="">
+        <img src="images/nous3.jpg" alt="">
+      </div>
+      <p class="astuce">👉 Fais glisser</p>
+    </div>
+
+
+  </div>
     <script type="py">
 from pyscript import document
 from pyodide.ffi import create_proxy
@@ -106,7 +183,7 @@ def afficher_question():
 
     document.querySelector("#compteur").innerText = f"Question {numero + 1} sur {len(questions)}"
     document.querySelector("#question").innerText = q["texte"]
-    zone = document.querySelector("#reponse")
+    zone = document.querySelector("#reponses")
     zone.innerHTML = ""
     for reponse in q["reponses"]:
         bouton = document.createElement("button")
@@ -121,15 +198,19 @@ def repondre(event):
 
     if numero == 0:
         if reponse == "Extreme droite(facho + néonazi)":
-            phrase = "Tu me dégoute"
+            eliminer("Tu me dégoute")
+            return
         elif reponse == "Droite(Extreme droite)":
-            phrase = "Tu me dégoute"
+            eliminer("Tu me dégoute")
+            return 
         elif reponse == "Centre( Extreme droite)":
-            phrase = "Tu me dégoute"
+            eliminer("Tu me dégoute")
+            return
         elif reponse == "Apolitique":
-            phrase = "Tu es une priviligié j'aurai honte a ta place"
+            eliminer("Tu es une priviligié j'aurai honte a ta place")
+            return
         elif reponse == "Gauche(Centre)":
-            phrase = "T'es cool mais j'ai pas confiance en toi"
+            phrase = "T'es cool"
         elif reponse == "Extreme gauche(Gauche)":
             phrase = "t'es une bete de meuf jtm"
         elif reponse == "anarchiste":
@@ -138,7 +219,7 @@ def repondre(event):
         afficher_reaction(phrase)
 
     elif numero == 1:
-        if reponse == "Aller au cinéma(Boring)":
+        if reponse == "Aller au cinéma":
             phrase = "J'accepte que si on regarde un film nul et a chaque scene nul on s'embrasse "
         elif reponse == "Date sur discord(pleins d'activités à la clé)":
             phrase = "MMMMDRR on va faire des tiers list de chipie je te préviens"
@@ -147,10 +228,10 @@ def repondre(event):
         elif reponse == "On fabrique un parfum ensemble":
             phrase = "Minimum inspiration de parfum qui sent le oud FECAL"
         elif reponse == "Tu me fais ecouter ta playlist et a chaque son qu'on a en commun on s'embrasse":
-            phrase = "J'espere que tu as des bons gouts"
+            phrase = "J'espere que tu as des bons gouts HAHAHAHAHA"
         elif reponse == "On va a la spa on caresse et promene des animaux":
-            phrase = "On en vole un a la fin"
-        elif reponse == "On s'assoit sur un banc et on observe les gens passer":
+            phrase = "On en vole un a la fin🤪"
+        elif reponse == "On s'assoit sur un banc et on se mate droit dans les yeux pendant 2h":
             phrase = "Classic shit mais why not"
 
         afficher_reaction(phrase)
@@ -158,7 +239,7 @@ def repondre(event):
 #4. Afficher la phrase + bouton suivant 
 def afficher_reaction(phrase):
     document.querySelector("#question").innerText = phrase
-    zone = document.querySelector("#reponse")
+    zone = document.querySelector("#reponses")
     zone.innerHTML = ""
     bouton = document.createElement("button")
     bouton.innerText = "Suivant➡️"
@@ -176,14 +257,31 @@ def suivant(event):
 
 #6. L'ecran de fin
 def fin():
-    document.querySelector("#compteur").innerText = "Fin du questionnaire la fame si ta kiffé clické jaime sinon grattez lcul"
-    document.querySelector("#question").innerText = ""
-    document.querySelector("#reponse").innerHTML = ""
+    document.querySelector("#quiz").style.display = "none"
+    document.querySelector("#final").style.display = "block"
+
+
+def derniere_page(event):
+    document.querySelector("#final").style.display = "none"
+    document.querySelector("#derniere").style.display = "block"
+
+#6bis. Echouyeee
+def eliminer(phrase):
+    document.querySelector("#compteur").innerText = "Echoueyyyyyy va reflechir au coin"
+    document.querySelector("#image").style.display = "none"
+    document.querySelector("#question").innerText = phrase
+    document.querySelector("#reponses").innerHTML = ""
+
+#Bouton "C'est parti": on cache l'écran d'accueil et on affiche le quiz
+def commencer(event):
+    document.querySelector("#accueil").style.display = "none"
+    document.querySelector("#quiz").style.display = "block"
+    afficher_question()
 
 #7. Démarrage
 clic = create_proxy(repondre)
 click_suivant = create_proxy(suivant)
-afficher_question()
+
 
     </script>
 </body>
