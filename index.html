@@ -11,12 +11,51 @@
 </head>
 
 <body>
-
-    <h1 id="titre">Chargement...</h1>
-    <button py-click="dire_bonjour">Clique-moi</button>
+    <p id="compteur"></p>
+    <h1 id="question">Chargement...</h1>
+    <div id="reponse"></div>
 
     <script type="py">
 from pyscript import document
+from pyodide.ffi import create_proxy
+
+#1 Les questions seront stockées dans une liste
+questions = [
+   {"texte": "Quelle orientation politique est-tu ?", "reponses": ["Extreme droite(facho + néonazi)", "Droite(Extreme droite)", "Centre( Extreme droite)", "Gauche(Centre)", "Extreme gauche(Gauche)","anarchiste"]},
+   
+numero = 0
+
+#2 Afficher la question en cours
+def afficher_question():
+    q = questions[numero]
+    document.querySelector("#compteur").innerText = f"Question {numero + 1} sur {len(questions)}"
+    document.querySelector("#question").innerText = q["texte"]
+    zone = document.querySelector("#reponse")
+    zone.innerHTML = ""
+    for reponse in q["reponses"]:
+        bouton = document.createElement("button")
+        bouton.innerText = reponse
+        bouton.addEventListener("click", click)
+        zone.appendChild(bouton)
+
+#3 Quand on clique sur une réponse
+def repondre(event):
+    reponse = event.target.innerText
+    phrase = ""
+
+    if numero == 0:
+        if reponse == "Extreme droite(facho + néonazi)":
+            phrase = "Tu es un facho !"
+        elif reponse == "Droite(Extreme droite)":
+            phrase = "Tu es de droite !"
+        elif reponse == "Centre( Extreme droite)":
+            phrase = "Tu es du centre !"
+        elif reponse == "Gauche(Centre)":
+            phrase = "Tu es de gauche !"
+        elif reponse == "Extreme gauche(Gauche)":
+            phrase = "Tu es d'extreme gauche !"
+        elif reponse == "anarchiste":
+            phrase = "Tu es un anarchiste !"
 
 document.querySelector("#titre").innerText = "Bienvenue sur mon site !"
 
