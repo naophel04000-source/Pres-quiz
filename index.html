@@ -8,26 +8,102 @@
 
     <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
     <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a18cd1);
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .carte {
+      background: white;
+      border-radius: 24px;
+      padding: 32px 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    #compteur {
+      color: #a18cd1;
+      font-weight: 600;
+      font-size: 14px;
+      margin: 0 0 8px;
+    }
+
+    #question {
+      font-size: 22px;
+      color: #333;
+      margin: 0 0 24px;
+    }
+
+    #reponses {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #reponses button {
+      font-family: inherit;
+      font-size: 17px;
+      padding: 14px;
+      border: 2px solid #f0e6ff;
+      border-radius: 16px;
+      background: #faf7ff;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    #reponses button:hover {
+      background: #f0e6ff;
+      transform: scale(1.03);
+    }
+    #image {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+  </style>
 </head>
 
 <body>
-    <p id="compteur"></p>
-    <h1 id="question">Chargement...</h1>
-    <div id="reponse"></div>
-
+    <div class="carte">
+     <p id="compteur"></p>
+     <img id="image" src="" alt="">
+     <h1 id="question">Chargement...</h1>
+     <div id="reponse"></div>
+    </div>
     <script type="py">
 from pyscript import document
 from pyodide.ffi import create_proxy
 
 #1 Les questions seront stockées dans une liste
 questions = [
-   {"texte": "Quelle orientation politique est-tu ?", "reponses": ["Extreme droite(facho + néonazi)", "Droite(Extreme droite)", "Centre( Extreme droite)", "Gauche(Centre)", "Extreme gauche(Gauche)","anarchiste"]},
-   
+    {"texte": "Quelle orientation politique est-tu ?", "image":"", "reponses": ["Extreme droite(facho + néonazi)", "Droite(Extreme droite)", "Centre( Extreme droite)","Apolitique", "Gauche(Centre)", "Extreme gauche(Gauche)","anarchiste"]},
+    {"texte": "Choisis notre premier date ensemble", "image": "", "reponses": ["Aller au cinéma", "Date sur discord(pleins d'activités à la clé)", "On s'envoie un fraisier chacun", "On fabrique un parfum ensemble", "Tu me fais ecouter ta playlist et a chaque son qu'on a en commun on s'embrasse", "On va a la spa on caresse et promene des animaux", "On s'assoit sur un banc et on observe les gens passer"]}
+   ]
 numero = 0
 
 #2 Afficher la question en cours
 def afficher_question():
     q = questions[numero]
+    image = document.querySelector("#image")
+    if q["image"]:
+        image.src = q["image"]
+        image.style.display = "block"
+    else:
+        image.style.display = "none"
+
     document.querySelector("#compteur").innerText = f"Question {numero + 1} sur {len(questions)}"
     document.querySelector("#question").innerText = q["texte"]
     zone = document.querySelector("#reponse")
@@ -35,7 +111,7 @@ def afficher_question():
     for reponse in q["reponses"]:
         bouton = document.createElement("button")
         bouton.innerText = reponse
-        bouton.addEventListener("click", click)
+        bouton.addEventListener("click", clic)
         zone.appendChild(bouton)
 
 #3 Quand on clique sur une réponse
@@ -45,22 +121,70 @@ def repondre(event):
 
     if numero == 0:
         if reponse == "Extreme droite(facho + néonazi)":
-            phrase = "Tu es un facho !"
+            phrase = "Tu me dégoute"
         elif reponse == "Droite(Extreme droite)":
-            phrase = "Tu es de droite !"
+            phrase = "Tu me dégoute"
         elif reponse == "Centre( Extreme droite)":
-            phrase = "Tu es du centre !"
+            phrase = "Tu me dégoute"
+        elif reponse == "Apolitique":
+            phrase = "Tu es une priviligié j'aurai honte a ta place"
         elif reponse == "Gauche(Centre)":
-            phrase = "Tu es de gauche !"
+            phrase = "T'es cool mais j'ai pas confiance en toi"
         elif reponse == "Extreme gauche(Gauche)":
-            phrase = "Tu es d'extreme gauche !"
+            phrase = "t'es une bete de meuf jtm"
         elif reponse == "anarchiste":
-            phrase = "Tu es un anarchiste !"
+            phrase = "J'veux mourir dans tes bras bb"
 
-document.querySelector("#titre").innerText = "Bienvenue sur mon site !"
+        afficher_reaction(phrase)
 
-def dire_bonjour(event):
-    document.querySelector("#titre").innerText = "Python marche dans le navigateur !"
+    elif numero == 1:
+        if reponse == "Aller au cinéma(Boring)":
+            phrase = "J'accepte que si on regarde un film nul et a chaque scene nul on s'embrasse "
+        elif reponse == "Date sur discord(pleins d'activités à la clé)":
+            phrase = "MMMMDRR on va faire des tiers list de chipie je te préviens"
+        elif reponse == "On s'envoie un fraisier chacun":
+            phrase = "Meilleur choix jtm"
+        elif reponse == "On fabrique un parfum ensemble":
+            phrase = "Minimum inspiration de parfum qui sent le oud FECAL"
+        elif reponse == "Tu me fais ecouter ta playlist et a chaque son qu'on a en commun on s'embrasse":
+            phrase = "J'espere que tu as des bons gouts"
+        elif reponse == "On va a la spa on caresse et promene des animaux":
+            phrase = "On en vole un a la fin"
+        elif reponse == "On s'assoit sur un banc et on observe les gens passer":
+            phrase = "Classic shit mais why not"
+
+        afficher_reaction(phrase)
+
+#4. Afficher la phrase + bouton suivant 
+def afficher_reaction(phrase):
+    document.querySelector("#question").innerText = phrase
+    zone = document.querySelector("#reponse")
+    zone.innerHTML = ""
+    bouton = document.createElement("button")
+    bouton.innerText = "Suivant➡️"
+    bouton.addEventListener("click", click_suivant)
+    zone.appendChild(bouton)
+
+#5. Quand on clique sur le bouton suivant
+def suivant(event):
+    global numero
+    numero += 1 
+    if numero < len(questions):
+        afficher_question()
+    else:
+        fin()
+
+#6. L'ecran de fin
+def fin():
+    document.querySelector("#compteur").innerText = "Fin du questionnaire la fame si ta kiffé clické jaime sinon grattez lcul"
+    document.querySelector("#question").innerText = ""
+    document.querySelector("#reponse").innerHTML = ""
+
+#7. Démarrage
+clic = create_proxy(repondre)
+click_suivant = create_proxy(suivant)
+afficher_question()
+
     </script>
 </body>
 
