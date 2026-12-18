@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, inital-scale=1.0">
+    <title> WSH BB CA VA TOI VIENS VOIR </title>
+
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+</head>
+
+<body>
+
+    <h1 id="titre">Chargement...</h1>
+    <button py-click="dire_bonjour">Clique-moi</button>
+
+    <script type="py">
+from pyscript import document
+
+document.querySelector("#titre").innerText = "Bienvenue sur mon site !"
+
+def dire_bonjour(event):
+    document.querySelector("#titre").innerText = "Python marche dans le navigateur !"
+    </script>
+</body>
+
+</html>
